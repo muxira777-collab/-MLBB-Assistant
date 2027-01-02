@@ -201,10 +201,6 @@ private fun DraftScreen(
     var targetTeam by remember { mutableStateOf("Raqib") }
     var analyzed by remember { mutableStateOf(false) }
     val recommendations = remember(enemies, allies, role, analyzed) { if (analyzed) db.recommend(enemies, allies, role) else emptyList() }
-    LaunchedEffect(detected) {
-        val valid = detected.filter { name -> db.heroes.any { it.name.equals(name, true) } }
-        if (valid.isNotEmpty()) onEnemies((enemies + valid).distinct().take(5).toSet())
-    }
     ScreenColumn {
         Header("Draft va counter-pick", "Raqib va o‘z jamoangiz tanlovlarini belgilang.")
         CardPanel("Siz o‘ynaydigan rol") {
@@ -217,13 +213,19 @@ private fun DraftScreen(
         CardPanel("Ekran tahlili holati") {
             Text(captureStatus, color = if (captureStatus.contains("XATO")) Color(0xFFFF8A80) else Mint)
             Text("OCR o‘qigan matn: " + if (ocrText.isBlank()) "Hozircha matn olinmagan" else ocrText, color = Color.LightGray, fontSize = 11.sp)
-            Text("Eslatma: faqat ekranda yozilgan hero nomlari OCR bilan topiladi; portretni aniqlash bu versiyada hali yo‘q.", color = Color(0xFFFFD38A), fontSize = 11.sp)
+            Text("OCR faqat ko‘rinadigan yozuvni o‘qiydi. Portret va jamoa tomonini avtomatik aniqlash hali qo‘shilmagan.", color = Color(0xFFFFD38A), fontSize = 11.sp)
         }
         CardPanel("OCR orqali aniqlangan qahramonlar") {
             Text(if (detected.isEmpty()) "Hozircha hero nomlari topilmadi." else detected.joinToString(", "), color = Color.White)
             if (detected.isNotEmpty()) {
-                Button(onClick = { onEnemies((enemies + detected).take(5).toSet()); analyzed = false }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Aniqlanganlarni raqibga qo‘shish")
+                Text("OCR nomni topdi, lekin jamoa tomonini koordinatalardan ishonchli ajratmaydi. Noto‘g‘ri raqib deb belgilamaslik uchun tasdiqlang.", color = Color(0xFFFFD38A), fontSize = 11.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { onEnemies((enemies + detected.filter { name -> db.heroes.any { it.name.equals(name, true) } }).take(5).toSet()); analyzed = false }, modifier = Modifier.weight(1f)) {
+                        Text("Raqibga qo‘shish")
+                    }
+                    Button(onClick = { onAllies((allies + detected.filter { name -> db.heroes.any { it.name.equals(name, true) } }).take(5).toSet()); analyzed = false }, modifier = Modifier.weight(1f)) {
+                        Text("Bizga qo‘shish")
+                    }
                 }
             }
         }
