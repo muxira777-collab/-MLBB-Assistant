@@ -104,7 +104,7 @@ fun AssistantApp(onStartCapture: () -> Unit) {
                         onOverlay = {
                             if (Settings.canDrawOverlays(context)) {
                                 ContextCompat.startForegroundService(context, Intent(context, FloatingAssistantService::class.java))
-                            } else context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:\${context.packageName}")))
+                            } else context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")))
                         },
                         onCapture = onStartCapture,
                         snapshot = database.snapshot,
@@ -122,7 +122,7 @@ fun AssistantApp(onStartCapture: () -> Unit) {
                                 updateStatus = try {
                                     withContext(Dispatchers.IO) { MlbbDatabase.update(context) }
                                 } catch (e: Exception) {
-                                    "Yangilash bajarilmadi: \${e.message ?: "internet yoki manba xatosi"}. Eski offline baza saqlanib qoldi."
+                                    "Yangilash bajarilmadi: ${e.message ?: "internet yoki manba xatosi"}. Eski offline baza saqlanib qoldi."
                                 }
                                 database = withContext(Dispatchers.IO) { MlbbDatabase.load(context) }
                                 updating = false
@@ -211,7 +211,7 @@ private fun DraftScreen(
                 FilterChip(selected = targetTeam == "Biz", onClick = { targetTeam = "Biz" }, label = { Text("Bizning jamoa") })
             }
             OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text("Hero qidirish") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            Text("Raqib: \${enemies.size}/5   •   Biz: \${allies.size}/5", color = Mint)
+            Text("Raqib: ${enemies.size}/5   •   Biz: ${allies.size}/5", color = Mint)
             LazyColumn(Modifier.fillMaxWidth().height(260.dp)) {
                 items(db.heroes.filter { it.name.contains(query, true) }.take(60), key = { it.id }) { h ->
                     val selected = if (targetTeam == "Raqib") h.name in enemies else h.name in allies
@@ -238,9 +238,9 @@ private fun DraftScreen(
             CardPanel("Tavsiya qilingan qahramonlar") {
                 if (recommendations.isEmpty()) Text("Tahlil uchun raqib picklarini kiriting.", color = Color.White)
                 recommendations.forEachIndexed { index, item ->
-                    Text("\${index + 1}. \${item.hero.name} — \${item.score} ball", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("${index + 1}. ${item.hero.name} — ${item.score} ball", color = Color.White, fontWeight = FontWeight.Bold)
                     Text(if (item.reasons.isEmpty()) "Aniq matchup aloqasi topilmadi; rol mosligi va qolgan tarkib asosida ko‘rib chiqing." else item.reasons.joinToString(" • "), color = Color.LightGray, fontSize = 12.sp)
-                    Text("Matchup dalillari: \${item.evidence}. Ball g‘alaba foizi emas.", color = Color(0xFFFFD38A), fontSize = 11.sp)
+                    Text("Matchup dalillari: ${item.evidence}. Ball g‘alaba foizi emas.", color = Color(0xFFFFD38A), fontSize = 11.sp)
                 }
             }
         }
@@ -279,21 +279,21 @@ private fun BuildScreen(db: MlbbDatabase, hero: String, stage: String, role: Str
                     FilterChip(selected = stage == value, onClick = { onStage(value) }, label = { Text(value, fontSize = 10.sp) })
                 }
             }
-            Text("Raqib picklari: \${enemies.joinToString().ifBlank { "hali belgilanmagan" }}", color = Color.LightGray, fontSize = 11.sp)
+            Text("Raqib picklari: ${enemies.joinToString().ifBlank { "hali belgilanmagan" }}", color = Color.LightGray, fontSize = 11.sp)
         }
         CardPanel("Tavsiya etilgan itemlar") {
             if (items.isEmpty()) Text("Hozirgi tanlov uchun maxsus item filtri topilmadi. Bazadagi itemlarni qo‘lda tanlang.", color = Color.White)
             items.forEach { item ->
-                Text("\${item.name} • \${item.price} gold", color = Color.White, fontWeight = FontWeight.Bold)
-                Text("\${item.summary}. \${item.bonus}. \${item.passive}", color = Color.LightGray, fontSize = 11.sp)
+                Text("${item.name} • ${item.price} gold", color = Color.White, fontWeight = FontWeight.Bold)
+                Text("${item.summary}. ${item.bonus}. ${item.passive}", color = Color.LightGray, fontSize = 11.sp)
             }
             Text("Bu itemlar tavsiya filtri; to‘liq professional build ketma-ketligi yoki jonli match statistikasi emas.", color = Color(0xFFFFD38A), fontSize = 11.sp)
         }
         CardPanel("Emblem va 3 ta talent") {
-            Text("\${emblem.name} Emblem — \${emblem.role}", color = Color.White, fontWeight = FontWeight.Bold)
+            Text("${emblem.name} Emblem — ${emblem.role}", color = Color.White, fontWeight = FontWeight.Bold)
             Text(emblem.description, color = Color.LightGray, fontSize = 12.sp)
             talents.forEachIndexed { i, talent ->
-                Text("\${i + 1}-talent: \${talent.name}", color = Mint, fontWeight = FontWeight.Bold)
+                Text("${i + 1}-talent: ${talent.name}", color = Mint, fontWeight = FontWeight.Bold)
                 Text(talent.description, color = Color.White, fontSize = 12.sp)
             }
             Text("Bu avtomatik boshlang‘ich tavsiya. O‘yin ichidagi joriy patch va sizning build uslubingiz bilan solishtiring.", color = Color(0xFFFFD38A), fontSize = 11.sp)
@@ -306,11 +306,11 @@ private fun DataScreen(db: MlbbDatabase, status: String, updating: Boolean, onUp
     ScreenColumn {
         Header("Offline baza va yangilash", "Internet bo‘lmasa ham saqlangan ma’lumot ishlaydi.")
         CardPanel("O‘rnatilgan ma’lumotlar") {
-            Text("Qahramonlar: \${db.heroes.size}", color = Color.White)
-            Text("Itemlar: \${db.items.size}", color = Color.White)
-            Text("Emblemlar: \${db.emblems.size}", color = Color.White)
-            Text("Talentlar: \${db.talents.size}", color = Color.White)
-            Text("Snapshot: \${db.snapshot} • Patch: \${db.patch}", color = Color.LightGray, fontSize = 12.sp)
+            Text("Qahramonlar: ${db.heroes.size}", color = Color.White)
+            Text("Itemlar: ${db.items.size}", color = Color.White)
+            Text("Emblemlar: ${db.emblems.size}", color = Color.White)
+            Text("Talentlar: ${db.talents.size}", color = Color.White)
+            Text("Snapshot: ${db.snapshot} • Patch: ${db.patch}", color = Color.LightGray, fontSize = 12.sp)
         }
         CardPanel("Ma’lumotni yangilash") {
             Text(status, color = Color.White, fontSize = 12.sp)
