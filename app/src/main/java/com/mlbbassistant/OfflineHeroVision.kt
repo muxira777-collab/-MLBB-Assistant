@@ -24,9 +24,9 @@ class OfflineHeroVision(private val context: Context) {
     data class Prediction(val hero: String?, val confidence: Float, val reason: String)
 
     companion object {
-        private const val MODEL_URL = "https://huggingface.co/sansaks/mlbb-hero-vision/resolve/main/hero_student_int8.onnx?download=true"
+        private const val MODEL_URL = "https://huggingface.co/sansaks/mlbb-hero-vision/resolve/main/hero_student_uint8.onnx?download=true"
         private const val LABELS_URL = "https://huggingface.co/sansaks/mlbb-hero-vision/resolve/main/hero_student_labels.json?download=true"
-        private const val MODEL_NAME = "hero_student_int8.onnx"
+        private const val MODEL_NAME = "hero_student_uint8.onnx"
         private const val LABELS_NAME = "hero_student_labels.json"
         private val mean = floatArrayOf(0.485f, 0.456f, 0.406f)
         private val std = floatArrayOf(0.229f, 0.224f, 0.225f)
