@@ -186,25 +186,24 @@ class ScreenCaptureService : Service() {
 
 
     /**
-     * Draft-side slot proposal: five equal vertical portrait regions along each
-     * outer edge. Unknown/low-confidence crops are rejected by the model.
-     * This is a first-pass geometry heuristic; device/game layout calibration is
-     * still needed before treating side assignment as universally reliable.
+     * First-pass portrait crops for the common landscape draft layout.
+     * Use square crops centered in the outer side columns; the previous
+     * implementation fed wide 22%-screen rectangles to a square portrait model.
+     * This is still a layout heuristic and must be validated on-device.
      */
     private fun classifySide(frame: Bitmap, leftSide: Boolean): List<Pair<String, Float>> {
         val w = frame.width
         val h = frame.height
-        val x0 = if (leftSide) (w * 0.015f).toInt() else (w * 0.765f).toInt()
-        val x1 = if (leftSide) (w * 0.235f).toInt() else (w * 0.985f).toInt()
-        val top = (h * 0.16f).toInt()
-        val bottom = (h * 0.84f).toInt()
-        val slotH = (bottom - top) / 5
+        val cropSize = minOf((w * 0.135f).toInt(), (h * 0.135f).toInt()).coerceAtLeast(2)
+        val centerX = (w * if (leftSide) 0.105f else 0.895f).toInt()
+        val x0 = (centerX - cropSize / 2).coerceIn(0, w - cropSize)
+        val topMargin = (h * 0.17f).toInt()
+        val usableHeight = (h * 0.66f).toInt()
         val found = mutableListOf<Pair<String, Float>>()
         for (slot in 0 until 5) {
-            val y0 = top + slot * slotH
-            val crop = Bitmap.createBitmap(frame, x0.coerceIn(0, w - 2), y0.coerceIn(0, h - 2),
-                (x1 - x0).coerceIn(2, w - x0.coerceIn(0, w - 2)),
-                slotH.coerceIn(2, h - y0.coerceIn(0, h - 2)))
+            val centerY = topMargin + ((slot + 0.5f) * usableHeight / 5f).toInt()
+            val y0 = (centerY - cropSize / 2).coerceIn(0, h - cropSize)
+            val crop = Bitmap.createBitmap(frame, x0, y0, cropSize, cropSize)
             try {
                 val prediction = vision.predict(crop)
                 prediction.hero?.let { found.add(it to prediction.confidence) }
