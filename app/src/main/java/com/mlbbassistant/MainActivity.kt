@@ -78,6 +78,10 @@ fun AssistantApp(onStartCapture: () -> Unit) {
     var detected by remember { mutableStateOf(emptyList<String>()) }
     var captureStatus by remember { mutableStateOf("Ekran tahlili hali boshlanmagan") }
     var ocrText by remember { mutableStateOf("") }
+    var aiStatus by remember { mutableStateOf("Portret AI hali tayyor emas") }
+    var leftVision by remember { mutableStateOf(emptyList<String>()) }
+    var rightVision by remember { mutableStateOf(emptyList<String>()) }
+    var localSide by remember { mutableStateOf("Chap") }
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -85,6 +89,9 @@ fun AssistantApp(onStartCapture: () -> Unit) {
             detected = names.split(",").map { it.trim() }.filter { it.isNotBlank() }
             captureStatus = context.getSharedPreferences("capture_state", 0).getString("status", "Ekran tahlili hali boshlanmagan").orEmpty()
             ocrText = context.getSharedPreferences("capture_state", 0).getString("ocr_text", "").orEmpty()
+            aiStatus = context.getSharedPreferences("capture_state", 0).getString("ai_status", "Portret AI hali tayyor emas").orEmpty()
+            leftVision = context.getSharedPreferences("capture_state", 0).getString("vision_left", "").orEmpty().split(",").filter { it.contains("|") }
+            rightVision = context.getSharedPreferences("capture_state", 0).getString("vision_right", "").orEmpty().split(",").filter { it.contains("|") }
             delay(1200)
         }
     }
@@ -117,8 +124,8 @@ fun AssistantApp(onStartCapture: () -> Unit) {
                         heroCount = database.heroes.size,
                         itemCount = database.items.size
                     )
-                    1 -> DraftScreen(database, selectedEnemies, selectedAllies, detected, captureStatus, ocrText, role,
-                        onRole = { role = it }, onEnemies = { selectedEnemies = it }, onAllies = { selectedAllies = it })
+                    1 -> DraftScreen(database, selectedEnemies, selectedAllies, detected, captureStatus, ocrText, aiStatus, leftVision, rightVision, localSide, role,
+                        onSide = { localSide = it }, onRole = { role = it }, onEnemies = { selectedEnemies = it }, onAllies = { selectedAllies = it })
                     2 -> BuildScreen(database, hero, stage, role, selectedEnemies,
                         onHero = { hero = it }, onStage = { stage = it }, onRole = { role = it })
                     else -> DataScreen(database, updateStatus, updating, onUpdate = {
@@ -194,8 +201,9 @@ private fun HomeScreen(onDraft: () -> Unit, onOverlay: () -> Unit, onCapture: ()
 
 @Composable
 private fun DraftScreen(
-    db: MlbbDatabase, enemies: Set<String>, allies: Set<String>, detected: List<String>, captureStatus: String, ocrText: String, role: String,
-    onRole: (String) -> Unit, onEnemies: (Set<String>) -> Unit, onAllies: (Set<String>) -> Unit
+    db: MlbbDatabase, enemies: Set<String>, allies: Set<String>, detected: List<String>, captureStatus: String, ocrText: String,
+    aiStatus: String, leftVision: List<String>, rightVision: List<String>, localSide: String, role: String,
+    onSide: (String) -> Unit, onRole: (String) -> Unit, onEnemies: (Set<String>) -> Unit, onAllies: (Set<String>) -> Unit
 ) {
     var query by remember { mutableStateOf("") }
     var targetTeam by remember { mutableStateOf("Raqib") }
@@ -214,6 +222,28 @@ private fun DraftScreen(
             Text(captureStatus, color = if (captureStatus.contains("XATO")) Color(0xFFFF8A80) else Mint)
             Text("OCR o‘qigan matn: " + if (ocrText.isBlank()) "Hozircha matn olinmagan" else ocrText, color = Color.LightGray, fontSize = 11.sp)
             Text("OCR faqat ko‘rinadigan yozuvni o‘qiydi. Portret va jamoa tomonini avtomatik aniqlash hali qo‘shilmagan.", color = Color(0xFFFFD38A), fontSize = 11.sp)
+        }
+        CardPanel("Offline portret AI va 5 ga 5") {
+            Text(aiStatus, color = if (aiStatus.contains("xato", true) || aiStatus.contains("tayyor emas")) Color(0xFFFFD38A) else Mint, fontSize = 12.sp)
+            Text("AI modeli birinchi ishga tushishda internet orqali taxminan 47 MB yuklanadi. Keyingi tahlil telefonda offline bajariladi.", color = Color.LightGray, fontSize = 11.sp)
+            Text("Qaysi tomon sizning jamoangiz?", color = Color.White, fontWeight = FontWeight.SemiBold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = localSide == "Chap", onClick = { onSide("Chap") }, label = { Text("Chap = biz") })
+                FilterChip(selected = localSide == "O‘ng", onClick = { onSide("O‘ng") }, label = { Text("O‘ng = biz") })
+            }
+            val allyCandidates = if (localSide == "Chap") leftVision else rightVision
+            val enemyCandidates = if (localSide == "Chap") rightVision else leftVision
+            Text("Bizning tomon: " + allyCandidates.joinToString { it.substringBefore("|") }.ifBlank { "aniqlanmadi" }, color = Mint, fontSize = 12.sp)
+            Text("Raqib tomon: " + enemyCandidates.joinToString { it.substringBefore("|") }.ifBlank { "aniqlanmadi" }, color = Color.White, fontSize = 12.sp)
+            Button(onClick = {
+                val allyNames = allyCandidates.map { it.substringBefore("|") }.filter { n -> db.heroes.any { it.name.equals(n, true) } }.toSet()
+                val enemyNames = enemyCandidates.map { it.substringBefore("|") }.filter { n -> db.heroes.any { it.name.equals(n, true) } }.toSet()
+                onAllies(allyNames.take(5).toSet())
+                onEnemies(enemyNames.take(5).toSet())
+            }, enabled = allyCandidates.isNotEmpty() || enemyCandidates.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
+                Text("AI topgan 5 ga 5 ni Draftga qo‘llash")
+            }
+            Text("Eslatma: hozirgi avtomatik slot joylashuvi ekran chetlaridagi 5 tadan vertikal katakni taxmin qiladi. O‘yin interfeysi joylashuvi boshqacha bo‘lsa, natija xato bo‘lishi mumkin; past ishonchli portretlar chiqarib tashlanadi.", color = Color(0xFFFFD38A), fontSize = 11.sp)
         }
         CardPanel("OCR orqali aniqlangan qahramonlar") {
             Text(if (detected.isEmpty()) "Hozircha hero nomlari topilmadi." else detected.joinToString(", "), color = Color.White)
