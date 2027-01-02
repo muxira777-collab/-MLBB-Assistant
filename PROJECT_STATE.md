@@ -1,43 +1,37 @@
 # MLBB Assistant — Project State
 
-Current version: 0.9.0 (Android capture/OCR repair build; build verification pending)
+Current source version: 1.1.0 (portrait AI integration build; Android build/device validation pending)
 
 ## Implemented in source
-- Android app using Kotlin and Jetpack Compose.
-- Bundled offline snapshot: 134 hero records with roles, lanes, specialties, skill text, matchup relations and synergies.
-- Bundled 102 item records with price, category, bonuses, passives and best-for context.
-- Bundled emblem and talent records, with three-slot starter recommendations for Mage and Tank/Roam.
-- Draft scoring uses recorded strong-against, weak-against, counter and synergy relations; it reports evidence count and does not claim a win probability.
-- Item filtering uses enemy composition keywords, hero role and early/mid/late price bands.
-- In-app data updater checks the upstream snapshot and validates downloads before replacing the local files; offline data remains available.
-- User-consented Android MediaProjection + ML Kit OCR reads visible text and matches hero names.
-- Floating panel now displays capture status, raw OCR text and detected names.
-- Android 14+ MediaProjection callback registration order corrected: callback is registered exactly once before createVirtualDisplay().
-- Capture errors are written to persistent status rather than silently swallowed.
-- OCR-detected names are not silently assigned to the enemy team; user can explicitly assign them to enemy or ally side to avoid false team classification.
-- Custom launcher and in-app logo.
-- Android-only GitHub Actions APK workflow; unrelated Azure Node deployment workflow removed.
+- Kotlin + Jetpack Compose Android app.
+- Offline bundled database: 134 hero records, 102 items, emblem and talent starter recommendations.
+- OCR via ML Kit reads visible text and exposes raw OCR status/text.
+- User-consented MediaProjection screen capture.
+- ONNX Runtime Android dependency.
+- Added OfflineHeroVision: one-time download of MIT-licensed quantized ONNX classifier + labels from Hugging Face, then local on-device inference with no image upload.
+- Classifier uses 136 output classes (135 heroes + EMPTY_OR_UNKNOWN) and rejects low-confidence results.
+- Added first-pass five-crop-per-side draft slot proposal (outer left/right columns), stores detections separately, and lets user choose which side is their team before importing ally/enemy picks.
+- OCR and portrait detections are shown separately.
+- Counter-pick, item and emblem/talent rules-based recommendations remain in place.
+- Android-only GitHub Actions build workflow.
 
-## Important limits — do not claim these are complete
-- Portrait-based hero recognition is NOT implemented yet. OCR only reads visible text.
-- Automatic ally/enemy slot detection is NOT implemented yet. OCR text does not provide reliable team-side coordinates.
-- Bundled meta snapshot is dated 2026-12-22, patch 2.2.38; ranked statistics are not live.
-- Matchup scoring is based on curated relationship fields, not a validated ML model or complete rank-tier matchup statistics. Scores are ranking points, not win chances.
-- Item filtering is a rules-based suggestion, not a verified six-slot professional build for every hero and patch.
-- Emblem/talent combinations are starter recommendations and must be checked against current in-game talent availability.
-- Runtime updater depends on the public upstream GitHub data being reachable and updated; bundled snapshot works offline.
-- No game input automation, memory reading, game-file modification or taps are performed.
-- Physical-device tests are still required for screen-capture permission, overlay behavior, OCR readability and compatibility with the user's Android/MLBB version.
+## Critical limitations
+- The 5-slot geometry is a heuristic for one common landscape draft layout, not a universal MLBB layout detector. It can miss picks or classify UI/background crops on other resolutions, game versions or draft stages.
+- Model is downloaded on first AI use; initial setup needs internet and about 47 MB. After download, inference runs locally/offline. It is not bundled in APK.
+- The model README's reported benchmark is from its own evaluation environment, not this Android app or user's phone. No accuracy guarantee on this device.
+- Need validate Hugging Face artifact availability and ONNX output contract in Android build/runtime. Need physical-device test of capture, crops, memory and inference latency.
+- OCR is still text recognition, not portrait recognition.
+- Team-side assignment requires user to select whether left or right is their team; no universal automatic local-side detection yet.
+- Matchup scores are curated ranking points, not win probabilities. Item recommendations and emblem/talent combinations are rules-based snapshots, not live patch-verified professional builds.
+- Bundled MLBB snapshot dated 2026-12-22 / patch 2.2.38.
+- No game input automation, memory reading, game-file modification or taps.
 
-## Next engineering milestone
-1. Integrate a licensed on-device MLBB draft portrait classifier (ONNX candidate: sansaks/mlbb-hero-vision; verify license, model files, input/output contract and phone memory/performance before shipping).
-2. Implement robust draft-slot region detection for landscape and supported phone aspect ratios, then classify each slot with confidence/unknown handling.
-3. Map slot coordinates to enemy/ally teams and draft pick/ban states; never silently add low-confidence guesses.
-4. Connect confirmed draft state to matchup scoring and show top counters with reasons.
-5. Improve item builds into six-slot, phase-aware recommendations and validate emblem plus all three talent tiers against the current patch.
-6. Run Gradle build, inspect APK artifact, then test on the user's phone before calling any feature working.
+## Next validation
+1. Verify GitHub Actions build completes and APK artifact exists.
+2. Confirm Hugging Face int8 model + labels URLs return valid files.
+3. Install on physical Android phone, grant screen capture, test draft screenshots at actual resolution.
+4. Tune crop regions based on captured screenshots; do not call 5v5 automatic detection complete until this passes.
+5. Validate predictions and memory/performance on device.
 
 ## Data provenance
-See DATA_ATTRIBUTION.md. The bundled dataset comes from the public MLBB Codex project, which documents MLBBDex and Mobile Legends Wiki/Fandom sources.
-
-Never describe OCR as portrait recognition, heuristic scores as win rates, or an untested APK as device-verified.
+See DATA_ATTRIBUTION.md. The bundled snapshot comes from public MLBB Codex project data. The portrait model source is sansaks-jpg/mlbb-hero-vision, MIT license.
