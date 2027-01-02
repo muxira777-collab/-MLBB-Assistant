@@ -7,62 +7,82 @@ import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.nio.FloatBuffer
+import java.security.MessageDigest
 import kotlin.math.exp
 
 /**
- * On-device MLBB portrait classifier. Model files are downloaded once, then inference
- * runs locally with ONNX Runtime. No image is uploaded.
- *
- * The upstream model is MIT-licensed by sansaks-jpg/mlbb-hero-vision.
+ * Draft-slot classifier. It classifies an already-cropped portrait; it is NOT a
+ * full-screen object detector. Keep proposals conservative until validated on live captures.
  */
 class OfflineHeroVision(private val context: Context) {
     data class Prediction(val hero: String?, val confidence: Float, val reason: String)
 
     companion object {
-        private const val MODEL_URL = "https://huggingface.co/sansaks/mlbb-hero-vision/resolve/main/hero_student_uint8.onnx?download=true"
-        private const val LABELS_URL = "https://huggingface.co/sansaks/mlbb-hero-vision/resolve/main/hero_student_labels.json?download=true"
-        private const val MODEL_NAME = "hero_student_uint8.onnx"
-        private const val LABELS_NAME = "hero_student_labels.json"
+        private const val BASE = "https://huggingface.co/shayyzhf/shayyz-mlbb-draft-classifier/resolve/main/"
+        private const val MODEL_URL = BASE + "model.onnx?download=true"
+        private const val MANIFEST_URL = BASE + "manifest.json?download=true"
+        private const val MODEL_NAME = "draft_classifier.onnx"
+        private const val MANIFEST_NAME = "draft_manifest.json"
+        private const val EXPECTED_SHA256 = "87f29aa7f9e074ec6817a6041400ab8817271661f5f86d7b278c8c3e6e8b92cd"
+        private const val INPUT_NAME = "input"
+        private const val OUTPUT_NAME = "logits"
         private val mean = floatArrayOf(0.485f, 0.456f, 0.406f)
         private val std = floatArrayOf(0.229f, 0.224f, 0.225f)
     }
 
     private val dir = File(context.filesDir, "hero_vision").apply { mkdirs() }
     private val modelFile = File(dir, MODEL_NAME)
-    private val labelsFile = File(dir, LABELS_NAME)
+    private val manifestFile = File(dir, MANIFEST_NAME)
     @Volatile private var session: OrtSession? = null
     @Volatile private var labels: List<String> = emptyList()
-    @Volatile var status: String = "AI modeli hali yuklanmagan"
+    @Volatile private var labelToHero: Map<String, String> = emptyMap()
+    @Volatile var status: String = "Draft AI modeli hali yuklanmagan"
         private set
 
     suspend fun prepare(onProgress: (String) -> Unit = {}): Boolean = withContext(Dispatchers.IO) {
         try {
-            if (!modelFile.exists() || modelFile.length() < 10_000_000L) {
-                status = "Portret AI modeli yuklanmoqda (taxminan 47 MB)..."
+            if (!modelFile.exists() || modelFile.length() != 6_634_541L || sha256(modelFile) != EXPECTED_SHA256) {
+                modelFile.delete()
+                status = "Draft AI modeli yuklanmoqda (6.6 MB)..."
                 onProgress(status)
                 download(MODEL_URL, modelFile)
+                require(modelFile.length() == 6_634_541L && sha256(modelFile) == EXPECTED_SHA256) {
+                    "Model fayli SHA-256 tekshiruvidan o‘tmadi"
+                }
             }
-            if (!labelsFile.exists() || labelsFile.length() < 100L) {
-                status = "Qahramon nomlari bazasi yuklanmoqda..."
+            if (!manifestFile.exists() || manifestFile.length() < 500L) {
+                status = "Qahramon yorliqlari yuklanmoqda..."
                 onProgress(status)
-                download(LABELS_URL, labelsFile)
+                download(MANIFEST_URL, manifestFile)
             }
-            val json = JSONArray(labelsFile.readText())
-            labels = (0 until json.length()).map { json.getString(it) }
-            require(labels.size >= 136) { "Model yorliqlari to‘liq emas: ${labels.size}" }
+            val manifest = JSONObject(manifestFile.readText())
+            require(manifest.optString("revision") == "87f29aa7f9e0") { "Model versiyasi mos emas" }
+            val input = manifest.getJSONObject("input")
+            require(input.optInt("width") == 224 && input.optInt("height") == 224) { "Model input o‘lchami mos emas" }
+            val array = manifest.getJSONArray("labels")
+            labels = (0 until array.length()).map { array.getString(it) }
+            require(labels.size == 135 && labels.contains("unknown") && labels.contains("empty")) {
+                "Model yorliqlari noto‘g‘ri: ${labels.size}"
+            }
+            val dbNames = MlbbDatabase.load(context).heroes.map { it.name }
+            labelToHero = labels.mapNotNull { slug ->
+                val normalized = slug.replace("-", "").replace("'", "").lowercase()
+                val match = dbNames.firstOrNull { it.replace(" ", "").replace("-", "").replace("'", "").lowercase() == normalized }
+                if (match == null) null else slug to match
+            }.toMap()
             val env = OrtEnvironment.getEnvironment()
             session?.close()
             session = env.createSession(modelFile.absolutePath, OrtSession.SessionOptions())
-            status = "Offline portret AI tayyor: ${labels.size} sinf"
+            status = "Draft portret AI tayyor: ${labelToHero.size} qahramon, 6.6 MB"
             onProgress(status)
             true
         } catch (e: Exception) {
-            status = "AI tayyorlanmadi: ${e.message ?: e.javaClass.simpleName}"
+            status = "Draft AI tayyorlanmadi: ${e.message ?: e.javaClass.simpleName}"
             onProgress(status)
             false
         }
@@ -73,7 +93,7 @@ class OfflineHeroVision(private val context: Context) {
         val connection = (URL(address).openConnection() as HttpURLConnection).apply {
             connectTimeout = 30_000
             readTimeout = 180_000
-            setRequestProperty("User-Agent", "MLBB-Assistant-Android/1.0")
+            setRequestProperty("User-Agent", "MLBB-Assistant-Android/2.0")
         }
         try {
             connection.connect()
@@ -88,8 +108,21 @@ class OfflineHeroVision(private val context: Context) {
         }
     }
 
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
     fun predict(bitmap: Bitmap): Prediction {
-        val active = session ?: return Prediction(null, 0f, "Offline AI modeli hali yuklanmagan")
+        val active = session ?: return Prediction(null, 0f, "Draft AI modeli hali yuklanmagan")
         if (labels.isEmpty()) return Prediction(null, 0f, "Hero labels bazasi yo‘q")
         val scaled = Bitmap.createScaledBitmap(bitmap, 224, 224, true)
         val values = FloatArray(3 * 224 * 224)
@@ -108,18 +141,19 @@ class OfflineHeroVision(private val context: Context) {
         }
         val env = OrtEnvironment.getEnvironment()
         OnnxTensor.createTensor(env, FloatBuffer.wrap(values), longArrayOf(1, 3, 224, 224)).use { tensor ->
-            active.run(mapOf("pixel_values" to tensor)).use { result ->
-                val logits = (result["logits"].orElseThrow().value as Array<FloatArray>)[0]
+            active.run(mapOf(INPUT_NAME to tensor)).use { result ->
+                val logits = (result[OUTPUT_NAME].orElseThrow().value as Array<FloatArray>)[0]
                 val max = logits.maxOrNull() ?: return Prediction(null, 0f, "Model natija bermadi")
                 val exps = logits.map { exp((it - max).toDouble()) }
                 val sum = exps.sum().coerceAtLeast(1e-12)
                 val best = logits.indices.maxByOrNull { logits[it] } ?: return Prediction(null, 0f, "Model natija bermadi")
                 val confidence = (exps[best] / sum).toFloat()
-                val name = labels.getOrNull(best) ?: return Prediction(null, confidence, "Noma’lum sinf")
-                if (name == "EMPTY_OR_UNKNOWN" || confidence < 0.52f) {
-                    return Prediction(null, confidence, "Ishonch past yoki bo‘sh slot")
+                val slug = labels.getOrNull(best) ?: return Prediction(null, confidence, "Noma’lum sinf")
+                val hero = labelToHero[slug]
+                if (slug == "empty" || slug == "unknown" || hero == null || confidence < 0.70f) {
+                    return Prediction(null, confidence, "Bo‘sh slot yoki ishonch past")
                 }
-                return Prediction(name, confidence, "ONNX offline AI")
+                return Prediction(hero, confidence, "SHAYYZ draft-slot classifier")
             }
         }
     }
