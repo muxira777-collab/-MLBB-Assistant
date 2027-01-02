@@ -1,6 +1,10 @@
 package com.mlbbassistant
 
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.compose.ui.platform.LocalContext
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -120,12 +124,24 @@ fun PanelCard(title: String, body: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 fun HomeScreen(onDraft: () -> Unit) {
+    val context = LocalContext.current
     ScreenColumn {
         Text("MLBB ASSISTANT", color = Mint, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
         Header("Aqlli strategik yordamchi", "v0.4.0 • Dastlabki ishlaydigan prototip")
         PanelCard("Xush kelibsiz!", {
             Text("O‘yin oldidan raqib tarkibini tahlil qiling, qahramon va build bo‘yicha tavsiya oling.", color = Color.White)
         })
+        Button(onClick = {
+            if (Settings.canDrawOverlays(context)) {
+                context.startForegroundService(Intent(context, FloatingAssistantService::class.java))
+            } else {
+                context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")))
+            }
+        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Mint, contentColor = Bg)) {
+            Icon(Icons.Default.PictureInPictureAlt, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text("MLBB ustida yordamchi oynani yoqish")
+        }
         Button(onClick = onDraft, modifier = Modifier.fillMaxWidth()) {
             Icon(Icons.Default.Groups, contentDescription = null)
             Spacer(Modifier.width(8.dp))
