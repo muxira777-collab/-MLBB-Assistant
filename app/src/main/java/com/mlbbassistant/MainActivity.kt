@@ -200,7 +200,7 @@ private fun DraftScreen(
         CardPanel("OCR orqali aniqlangan matn") {
             Text(if (detected.isEmpty()) "Hozircha hero nomlari topilmadi." else detected.joinToString(", "), color = Color.White)
             if (detected.isNotEmpty()) {
-                Button(onClick = { onEnemies(enemies + detected); analyzed = false }, modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = { onEnemies((enemies + detected).take(5).toSet()); analyzed = false }, modifier = Modifier.fillMaxWidth()) {
                     Text("Aniqlanganlarni raqibga qo‘shish")
                 }
             }
@@ -213,7 +213,7 @@ private fun DraftScreen(
             OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text("Hero qidirish") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Text("Raqib: ${enemies.size}/5   •   Biz: ${allies.size}/5", color = Mint)
             LazyColumn(Modifier.fillMaxWidth().height(260.dp)) {
-                items(db.heroes.filter { it.name.contains(query, true) }.take(60), key = { it.id }) { h ->
+                items(db.heroes.filter { it.name.contains(query, true) }, key = { it.id }) { h ->
                     val selected = if (targetTeam == "Raqib") h.name in enemies else h.name in allies
                     Row(Modifier.fillMaxWidth().clickable {
                         if (targetTeam == "Raqib") onEnemies(if (selected) enemies - h.name else if (enemies.size < 5) enemies + h.name else enemies)
