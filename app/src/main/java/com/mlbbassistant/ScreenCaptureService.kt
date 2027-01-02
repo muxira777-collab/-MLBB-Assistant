@@ -135,9 +135,6 @@ class ScreenCaptureService : Service() {
                 busy = false
             }
         }, handler)
-        projection?.registerCallback(object : MediaProjection.Callback() {
-            override fun onStop() { stopSelf() }
-        }, handler)
         // Android 14+ requires the MediaProjection callback to be registered
         // before createVirtualDisplay(), otherwise screen capture can fail.
         projection?.registerCallback(object : MediaProjection.Callback() {
