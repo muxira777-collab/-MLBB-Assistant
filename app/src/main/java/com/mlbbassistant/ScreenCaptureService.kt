@@ -51,14 +51,18 @@ class ScreenCaptureService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val resultCode = intent?.getIntExtra("resultCode", 0) ?: 0
-        @Suppress("DEPRECATION")
-        val data = if (Build.VERSION.SDK_INT >= 33) intent?.getParcelableExtra("data", Intent::class.java)
-            else intent?.getParcelableExtra("data")
+        val data: Intent? = extractProjectionIntent(intent)
         if (data == null || resultCode == 0) { stopSelf(); return START_NOT_STICKY }
         val managerProjection = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         projection = managerProjection.getMediaProjection(resultCode, data)
         startCapture()
         return START_STICKY
+    }
+
+    @Suppress("DEPRECATION")
+    private fun extractProjectionIntent(source: Intent?): Intent? {
+        return if (Build.VERSION.SDK_INT >= 33) source?.getParcelableExtra("data", Intent::class.java)
+        else source?.getParcelableExtra<Intent>("data")
     }
 
     private fun startCapture() {
@@ -97,7 +101,7 @@ class ScreenCaptureService : Service() {
                         val normalized = visibleText.joinToString(" ").lowercase().replace(Regex("[^a-z0-9 ]"), " ")
                         val detected = database.heroes.filter { hero ->
                             val name = hero.name.lowercase().replace(Regex("[^a-z0-9 ]"), " ").trim()
-                            name.length >= 4 && Regex("\\b" + Regex.escape(name) + "\\b").containsMatchIn(normalized)
+                            name.length >= 3 && Regex("\\b" + Regex.escape(name) + "\\b").containsMatchIn(normalized)
                         }.map { it.name }.distinct().take(10)
                         getSharedPreferences("capture_state", MODE_PRIVATE).edit()
                             .putString("detected", detected.joinToString(","))
