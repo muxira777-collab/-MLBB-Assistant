@@ -24,10 +24,13 @@ class FloatingAssistantService : Service() {
         override fun run() {
             val prefs = getSharedPreferences("capture_state", MODE_PRIVATE)
             val detected = prefs.getString("detected", "").orEmpty()
+            val status = prefs.getString("status", "ekran tahlili yoqilmagan").orEmpty()
+            val raw = prefs.getString("ocr_text", "").orEmpty()
             val updated = prefs.getLong("updated", 0L)
             val age = if (updated == 0L) "hali ekran tahlili yoqilmagan" else "yangilangan: " + ((System.currentTimeMillis() - updated) / 1000) + " soniya oldin"
-            statusView?.text = if (detected.isBlank()) "Ko‘rinadigan hero nomlari topilmadi. Draftda nomlar ko‘ringanda qayta urinadi.\n$age"
-                else "Ekranda aniqlangan nomlar: $detected\n$age\nTavsiya uchun ilovadagi Draft bo‘limiga o‘ting."
+            statusView?.text = status + "\n" +
+                (if (detected.isBlank()) "Hero nomlari: topilmadi" else "Topilgan hero: $detected") +
+                (if (raw.isBlank()) "" else "\nOCR matni: " + raw.take(180)) + "\n" + age
             handler.postDelayed(this, 2000)
         }
     }
@@ -39,7 +42,7 @@ class FloatingAssistantService : Service() {
         if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(NotificationChannel(channelId, "MLBB Assistant", NotificationManager.IMPORTANCE_LOW))
         val notification = if (Build.VERSION.SDK_INT >= 26)
             Notification.Builder(this, channelId).setContentTitle("MLBB Assistant faol")
-                .setContentText("Ekrandagi draft matnini tahlil qilishi mumkin").setSmallIcon(android.R.drawable.ic_dialog_info).build()
+                .setContentText("Ekran matni va draft holatini tahlil qiladi").setSmallIcon(android.R.drawable.ic_dialog_info).build()
         else Notification.Builder(this).setContentTitle("MLBB Assistant faol").setSmallIcon(android.R.drawable.ic_dialog_info).build()
         startForeground(41, notification)
         showPanel()
