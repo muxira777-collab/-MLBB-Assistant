@@ -69,7 +69,7 @@ class ScreenCaptureService : Service() {
             prefs.edit().putString("status", "XATO: " + e.javaClass.simpleName + ": " + (e.message ?: "capture ishga tushmadi")).apply()
             stopSelf()
         }
-        return START_STICKY
+        return START_NOT_STICKY
     }
 
     @Suppress("DEPRECATION")
@@ -138,10 +138,26 @@ class ScreenCaptureService : Service() {
         projection?.registerCallback(object : MediaProjection.Callback() {
             override fun onStop() { stopSelf() }
         }, handler)
+        // Android 14+ requires the MediaProjection callback to be registered
+        // before createVirtualDisplay(), otherwise screen capture can fail.
+        projection?.registerCallback(object : MediaProjection.Callback() {
+            override fun onStop() {
+                getSharedPreferences("capture_state", MODE_PRIVATE).edit()
+                    .putString("status", "Ekran ulashish to‘xtatildi. Qayta boshlash uchun ruxsat bering.")
+                    .apply()
+                stopSelf()
+            }
+        }, handler)
         virtualDisplay = projection?.createVirtualDisplay(
             "MLBB Assistant Capture", width, height, density,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, reader?.surface, null, handler
         )
+        if (virtualDisplay == null) {
+            throw IllegalStateException("VirtualDisplay yaratilmadi — ekran ulashish ruxsati yoki Android cheklovi")
+        }
+        getSharedPreferences("capture_state", MODE_PRIVATE).edit()
+            .putString("status", "EKRAN TASVIRI FAOL: har 1.4 soniyada kadr olinadi.")
+            .apply()
     }
 
     override fun onDestroy() {
