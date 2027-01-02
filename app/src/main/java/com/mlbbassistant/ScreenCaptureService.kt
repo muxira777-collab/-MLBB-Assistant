@@ -147,13 +147,14 @@ class ScreenCaptureService : Service() {
                                     .putString("ai_status", "Portret AI xatosi: " + (e.message ?: e.javaClass.simpleName)).apply()
                             } finally {
                                 bitmap.recycle()
+                                busy = false
                             }
                         }.start()
                     }
                     .addOnFailureListener { error ->
-                        getSharedPreferences("capture_state", MODE_PRIVATE).edit().putString("status", "OCR XATOSI: " + (error.message ?: error.javaClass.simpleName)).apply()
-                    }
-                    .addOnCompleteListener {
+                        getSharedPreferences("capture_state", MODE_PRIVATE).edit()
+                            .putString("status", "OCR XATOSI: " + (error.message ?: error.javaClass.simpleName)).apply()
+                        bitmap.recycle()
                         busy = false
                     }
             } catch (e: Exception) {
