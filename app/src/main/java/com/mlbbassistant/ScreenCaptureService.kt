@@ -99,7 +99,7 @@ class ScreenCaptureService : Service() {
         reader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2)
         reader?.setOnImageAvailableListener({ source ->
             val now = System.currentTimeMillis()
-            if (busy || now - lastFrame < 1400) {
+            if (busy || now - lastFrame < 3500) {
                 source.acquireLatestImage()?.close()
                 return@setOnImageAvailableListener
             }
@@ -187,32 +187,46 @@ class ScreenCaptureService : Service() {
 
 
     /**
-     * First-pass portrait crops for the common landscape draft layout.
-     * Use square crops centered in the outer side columns; the previous
-     * implementation fed wide 22%-screen rectangles to a square portrait model.
-     * This is still a layout heuristic and must be validated on-device.
+     * Multi-position portrait scan for landscape draft layouts.
+     * The classifier expects square hero portraits. We test a small grid of
+     * candidate columns/rows, then keep the five strongest non-overlapping
+     * detections. This is a robust heuristic, not a trained full-screen detector.
      */
     private fun classifySide(frame: Bitmap, leftSide: Boolean): List<Pair<String, Float>> {
+        data class Candidate(val name: String, val confidence: Float, val cx: Int, val cy: Int)
         val w = frame.width
         val h = frame.height
         val cropSize = minOf((w * 0.135f).toInt(), (h * 0.135f).toInt()).coerceAtLeast(2)
-        val centerX = (w * if (leftSide) 0.105f else 0.895f).toInt()
-        val x0 = (centerX - cropSize / 2).coerceIn(0, w - cropSize)
-        val topMargin = (h * 0.17f).toInt()
-        val usableHeight = (h * 0.66f).toInt()
-        val found = mutableListOf<Pair<String, Float>>()
-        for (slot in 0 until 5) {
-            val centerY = topMargin + ((slot + 0.5f) * usableHeight / 5f).toInt()
-            val y0 = (centerY - cropSize / 2).coerceIn(0, h - cropSize)
-            val crop = Bitmap.createBitmap(frame, x0, y0, cropSize, cropSize)
-            try {
-                val prediction = vision.predict(crop)
-                prediction.hero?.let { found.add(it to prediction.confidence) }
-            } finally {
-                crop.recycle()
+        val xFractions = if (leftSide) listOf(0.075f, 0.105f, 0.135f, 0.165f)
+                         else listOf(0.835f, 0.865f, 0.895f, 0.925f)
+        val yFractions = listOf(0.20f, 0.30f, 0.40f, 0.50f, 0.60f, 0.70f, 0.80f)
+        val candidates = mutableListOf<Candidate>()
+        for (xf in xFractions) {
+            val cx = (w * xf).toInt().coerceIn(cropSize / 2, w - cropSize / 2)
+            for (yf in yFractions) {
+                val cy = (h * yf).toInt().coerceIn(cropSize / 2, h - cropSize / 2)
+                val crop = Bitmap.createBitmap(frame, cx - cropSize / 2, cy - cropSize / 2, cropSize, cropSize)
+                try {
+                    val prediction = vision.predict(crop)
+                    val name = prediction.hero
+                    if (name != null && prediction.confidence >= 0.60f) {
+                        candidates.add(Candidate(name, prediction.confidence, cx, cy))
+                    }
+                } finally {
+                    crop.recycle()
+                }
             }
         }
-        return found
+        val selected = mutableListOf<Candidate>()
+        val usedNames = mutableSetOf<String>()
+        for (candidate in candidates.sortedByDescending { it.confidence }) {
+            if (candidate.name in usedNames) continue
+            if (selected.any { kotlin.math.abs(it.cy - candidate.cy) < cropSize * 0.85f }) continue
+            selected.add(candidate)
+            usedNames.add(candidate.name)
+            if (selected.size == 5) break
+        }
+        return selected.sortedBy { it.cy }.map { it.name to it.confidence }
     }
 
     override fun onDestroy() {
