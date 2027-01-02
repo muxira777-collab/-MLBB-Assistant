@@ -45,10 +45,10 @@ class MlbbDatabase private constructor(
                 score += enemyWeak.size * 4; evidence += enemyWeak.size
                 reasons += "Raqib bazasida zaif qarshi tanlov sifatida ko‘rsatilgan"
             }
-            val directCounter = candidate.counters.filter { it in enemyIds }
+            val directCounter = enemies.filter { candidate.id in it.counters }
             if (directCounter.isNotEmpty()) {
                 score += directCounter.size * 3; evidence += directCounter.size
-                reasons += "Counter aloqasi bazada mavjud"
+                reasons += "Qarshi tanlov sifatida qayd etilgan: " + directCounter.joinToString { it.name }
             }
             val synergy = candidate.synergies.filter { it in allyIds }
             if (synergy.isNotEmpty()) {
