@@ -76,12 +76,16 @@ fun AssistantApp(onStartCapture: () -> Unit) {
     var updateStatus by remember { mutableStateOf("Offline baza tayyor") }
     var updating by remember { mutableStateOf(false) }
     var detected by remember { mutableStateOf(emptyList<String>()) }
+    var captureStatus by remember { mutableStateOf("Ekran tahlili hali boshlanmagan") }
+    var ocrText by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         while (true) {
             val names = context.getSharedPreferences("capture_state", 0).getString("detected", "").orEmpty()
             detected = names.split(",").map { it.trim() }.filter { it.isNotBlank() }
-            delay(1800)
+            captureStatus = context.getSharedPreferences("capture_state", 0).getString("status", "Ekran tahlili hali boshlanmagan").orEmpty()
+            ocrText = context.getSharedPreferences("capture_state", 0).getString("ocr_text", "").orEmpty()
+            delay(1200)
         }
     }
 
@@ -113,7 +117,7 @@ fun AssistantApp(onStartCapture: () -> Unit) {
                         heroCount = database.heroes.size,
                         itemCount = database.items.size
                     )
-                    1 -> DraftScreen(database, selectedEnemies, selectedAllies, detected, role,
+                    1 -> DraftScreen(database, selectedEnemies, selectedAllies, detected, captureStatus, ocrText, role,
                         onRole = { role = it }, onEnemies = { selectedEnemies = it }, onAllies = { selectedAllies = it })
                     2 -> BuildScreen(database, hero, stage, role, selectedEnemies,
                         onHero = { hero = it }, onStage = { stage = it }, onRole = { role = it })
@@ -190,13 +194,17 @@ private fun HomeScreen(onDraft: () -> Unit, onOverlay: () -> Unit, onCapture: ()
 
 @Composable
 private fun DraftScreen(
-    db: MlbbDatabase, enemies: Set<String>, allies: Set<String>, detected: List<String>, role: String,
+    db: MlbbDatabase, enemies: Set<String>, allies: Set<String>, detected: List<String>, captureStatus: String, ocrText: String, role: String,
     onRole: (String) -> Unit, onEnemies: (Set<String>) -> Unit, onAllies: (Set<String>) -> Unit
 ) {
     var query by remember { mutableStateOf("") }
     var targetTeam by remember { mutableStateOf("Raqib") }
     var analyzed by remember { mutableStateOf(false) }
     val recommendations = remember(enemies, allies, role, analyzed) { if (analyzed) db.recommend(enemies, allies, role) else emptyList() }
+    LaunchedEffect(detected) {
+        val valid = detected.filter { name -> db.heroes.any { it.name.equals(name, true) } }
+        if (valid.isNotEmpty()) onEnemies((enemies + valid).distinct().take(5).toSet())
+    }
     ScreenColumn {
         Header("Draft va counter-pick", "Raqib va o‘z jamoangiz tanlovlarini belgilang.")
         CardPanel("Siz o‘ynaydigan rol") {
@@ -206,7 +214,12 @@ private fun DraftScreen(
                 }
             }
         }
-        CardPanel("OCR orqali aniqlangan matn") {
+        CardPanel("Ekran tahlili holati") {
+            Text(captureStatus, color = if (captureStatus.contains("XATO")) Color(0xFFFF8A80) else Mint)
+            Text("OCR o‘qigan matn: " + if (ocrText.isBlank()) "Hozircha matn olinmagan" else ocrText, color = Color.LightGray, fontSize = 11.sp)
+            Text("Eslatma: faqat ekranda yozilgan hero nomlari OCR bilan topiladi; portretni aniqlash bu versiyada hali yo‘q.", color = Color(0xFFFFD38A), fontSize = 11.sp)
+        }
+        CardPanel("OCR orqali aniqlangan qahramonlar") {
             Text(if (detected.isEmpty()) "Hozircha hero nomlari topilmadi." else detected.joinToString(", "), color = Color.White)
             if (detected.isNotEmpty()) {
                 Button(onClick = { onEnemies((enemies + detected).take(5).toSet()); analyzed = false }, modifier = Modifier.fillMaxWidth()) {
