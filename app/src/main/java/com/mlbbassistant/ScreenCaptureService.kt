@@ -31,6 +31,7 @@ class ScreenCaptureService : Service() {
     private var handler: Handler? = null
     private var busy = false
     private var lastFrame = 0L
+    private var knownHeroNames: List<String> = emptyList()
     private val recognizer by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
 
     override fun onCreate() {
@@ -55,6 +56,7 @@ class ScreenCaptureService : Service() {
         if (data == null || resultCode == 0) { stopSelf(); return START_NOT_STICKY }
         val managerProjection = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         projection = managerProjection.getMediaProjection(resultCode, data)
+        knownHeroNames = MlbbDatabase.load(this).heroes.map { it.name }
         startCapture()
         return START_STICKY
     }
@@ -97,12 +99,11 @@ class ScreenCaptureService : Service() {
                 recognizer.process(InputImage.fromBitmap(bitmap, 0))
                     .addOnSuccessListener { result ->
                         val visibleText = result.textBlocks.flatMap { block -> block.lines.map { it.text } }
-                        val database = MlbbDatabase.load(this)
                         val normalized = visibleText.joinToString(" ").lowercase().replace(Regex("[^a-z0-9 ]"), " ")
-                        val detected = database.heroes.filter { hero ->
-                            val name = hero.name.lowercase().replace(Regex("[^a-z0-9 ]"), " ").trim()
+                        val detected = knownHeroNames.filter { heroName ->
+                            val name = heroName.lowercase().replace(Regex("[^a-z0-9 ]"), " ").trim()
                             name.length >= 3 && Regex("\\b" + Regex.escape(name) + "\\b").containsMatchIn(normalized)
-                        }.map { it.name }.distinct().take(10)
+                        }.distinct().take(10)
                         getSharedPreferences("capture_state", MODE_PRIVATE).edit()
                             .putString("detected", detected.joinToString(","))
                             .putString("ocr_text", visibleText.take(20).joinToString(" | "))
