@@ -30,7 +30,7 @@ class ScreenCaptureService : Service() {
     private var reader: ImageReader? = null
     private var thread: HandlerThread? = null
     private var handler: Handler? = null
-    private var busy = false
+    @Volatile private var busy = false
     private var lastFrame = 0L
     private var knownHeroNames: List<String> = emptyList()
     private val vision by lazy { OfflineHeroVision(this) }
@@ -193,37 +193,48 @@ class ScreenCaptureService : Service() {
      * detections. This is a robust heuristic, not a trained full-screen detector.
      */
     private fun classifySide(frame: Bitmap, leftSide: Boolean): List<Pair<String, Float>> {
-        data class Candidate(val name: String, val confidence: Float, val cx: Int, val cy: Int)
+        data class Candidate(val name: String, val confidence: Float, val cx: Int, val cy: Int, val size: Int)
         val w = frame.width
         val h = frame.height
-        val cropSize = minOf((w * 0.135f).toInt(), (h * 0.135f).toInt()).coerceAtLeast(2)
-        val xFractions = if (leftSide) listOf(0.075f, 0.105f, 0.135f, 0.165f)
-                         else listOf(0.835f, 0.865f, 0.895f, 0.925f)
-        val yFractions = listOf(0.20f, 0.30f, 0.40f, 0.50f, 0.60f, 0.70f, 0.80f)
+        // Ranked draft slots vary with aspect ratio and device UI scaling. Search a wider
+        // edge band with several portrait sizes instead of relying on four narrow columns.
+        val base = (h * 0.145f).toInt().coerceAtLeast(32)
+        val sizes = listOf((base * 0.82f).toInt(), base, (base * 1.18f).toInt()).distinct()
+        val xFractions = if (leftSide)
+            listOf(0.055f, 0.095f, 0.135f, 0.175f, 0.215f)
+        else
+            listOf(0.785f, 0.825f, 0.865f, 0.905f, 0.945f)
+        val yFractions = listOf(0.16f, 0.245f, 0.33f, 0.415f, 0.50f, 0.585f, 0.67f, 0.755f, 0.84f)
         val candidates = mutableListOf<Candidate>()
-        for (xf in xFractions) {
-            val cx = (w * xf).toInt().coerceIn(cropSize / 2, w - cropSize / 2)
-            for (yf in yFractions) {
-                val cy = (h * yf).toInt().coerceIn(cropSize / 2, h - cropSize / 2)
-                val crop = Bitmap.createBitmap(frame, cx - cropSize / 2, cy - cropSize / 2, cropSize, cropSize)
-                try {
-                    val prediction = vision.predict(crop)
-                    val name = prediction.hero
-                    if (name != null && prediction.confidence >= 0.60f) {
-                        candidates.add(Candidate(name, prediction.confidence, cx, cy))
+        for (size in sizes) {
+            val cropSize = size.coerceAtMost(minOf(w, h) - 2).coerceAtLeast(24)
+            for (xf in xFractions) {
+                val cx = (w * xf).toInt().coerceIn(cropSize / 2, w - cropSize / 2)
+                for (yf in yFractions) {
+                    val cy = (h * yf).toInt().coerceIn(cropSize / 2, h - cropSize / 2)
+                    val crop = Bitmap.createBitmap(frame, cx - cropSize / 2, cy - cropSize / 2, cropSize, cropSize)
+                    try {
+                        val prediction = vision.predict(crop)
+                        val name = prediction.hero
+                        if (name != null && prediction.confidence >= 0.68f) {
+                            candidates.add(Candidate(name, prediction.confidence, cx, cy, cropSize))
+                        }
+                    } finally {
+                        crop.recycle()
                     }
-                } finally {
-                    crop.recycle()
                 }
             }
         }
+        // Deduplicate overlapping windows and repeated hero predictions. Require spatial
+        // separation in both axes so one portrait cannot fill several team slots.
         val selected = mutableListOf<Candidate>()
-        val usedNames = mutableSetOf<String>()
         for (candidate in candidates.sortedByDescending { it.confidence }) {
-            if (candidate.name in usedNames) continue
-            if (selected.any { kotlin.math.abs(it.cy - candidate.cy) < cropSize * 0.85f }) continue
+            if (selected.any {
+                it.name == candidate.name ||
+                (kotlin.math.abs(it.cx - candidate.cx) < maxOf(it.size, candidate.size) * 0.85f &&
+                 kotlin.math.abs(it.cy - candidate.cy) < maxOf(it.size, candidate.size) * 0.85f)
+            }) continue
             selected.add(candidate)
-            usedNames.add(candidate.name)
             if (selected.size == 5) break
         }
         return selected.sortedBy { it.cy }.map { it.name to it.confidence }
