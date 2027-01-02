@@ -19,6 +19,7 @@ import android.os.HandlerThread
 import android.os.IBinder
 import android.util.DisplayMetrics
 import android.view.WindowManager
+import kotlinx.coroutines.runBlocking
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
@@ -32,6 +33,7 @@ class ScreenCaptureService : Service() {
     private var busy = false
     private var lastFrame = 0L
     private var knownHeroNames: List<String> = emptyList()
+    private val vision by lazy { OfflineHeroVision(this) }
     private val recognizer by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
 
     override fun onCreate() {
@@ -63,6 +65,13 @@ class ScreenCaptureService : Service() {
             val managerProjection = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             projection = managerProjection.getMediaProjection(resultCode, data)
             knownHeroNames = MlbbDatabase.load(this).heroes.map { it.name }
+            Thread {
+                runBlocking {
+                    vision.prepare { state ->
+                        getSharedPreferences("capture_state", MODE_PRIVATE).edit().putString("ai_status", state).apply()
+                    }
+                }
+            }.start()
             startCapture()
             prefs.edit().putString("status", "Ekran tasviri faol. Draft ekrani ko‘rinishini kutyapman...").apply()
         } catch (e: Exception) {
@@ -121,12 +130,30 @@ class ScreenCaptureService : Service() {
                             .putString("ocr_text", visibleText.take(30).joinToString(" | "))
                             .putString("status", if (visibleText.isEmpty()) "OCR ishlayapti, lekin o‘qiladigan matn topilmadi." else "OCR faol: " + visibleText.size + " qator o‘qildi; " + detected.size + " ta hero nomi mos keldi.")
                             .putLong("updated", System.currentTimeMillis()).apply()
+                        Thread {
+                            try {
+                                val modelStatus = getSharedPreferences("capture_state", MODE_PRIVATE).getString("ai_status", "").orEmpty()
+                                if (modelStatus.startsWith("Offline portret AI tayyor")) {
+                                    val left = classifySide(bitmap, true)
+                                    val right = classifySide(bitmap, false)
+                                    getSharedPreferences("capture_state", MODE_PRIVATE).edit()
+                                        .putString("vision_left", left.joinToString(",") { "${it.first}|${it.second}" })
+                                        .putString("vision_right", right.joinToString(",") { "${it.first}|${it.second}" })
+                                        .putString("ai_status", "AI tahlili: chap ${left.size}/5, o‘ng ${right.size}/5 portret topildi.")
+                                        .apply()
+                                }
+                            } catch (e: Exception) {
+                                getSharedPreferences("capture_state", MODE_PRIVATE).edit()
+                                    .putString("ai_status", "Portret AI xatosi: " + (e.message ?: e.javaClass.simpleName)).apply()
+                            } finally {
+                                bitmap.recycle()
+                            }
+                        }.start()
                     }
                     .addOnFailureListener { error ->
                         getSharedPreferences("capture_state", MODE_PRIVATE).edit().putString("status", "OCR XATOSI: " + (error.message ?: error.javaClass.simpleName)).apply()
                     }
                     .addOnCompleteListener {
-                        bitmap.recycle()
                         busy = false
                     }
             } catch (e: Exception) {
@@ -157,12 +184,44 @@ class ScreenCaptureService : Service() {
             .apply()
     }
 
+
+    /**
+     * Draft-side slot proposal: five equal vertical portrait regions along each
+     * outer edge. Unknown/low-confidence crops are rejected by the model.
+     * This is a first-pass geometry heuristic; device/game layout calibration is
+     * still needed before treating side assignment as universally reliable.
+     */
+    private fun classifySide(frame: Bitmap, leftSide: Boolean): List<Pair<String, Float>> {
+        val w = frame.width
+        val h = frame.height
+        val x0 = if (leftSide) (w * 0.015f).toInt() else (w * 0.765f).toInt()
+        val x1 = if (leftSide) (w * 0.235f).toInt() else (w * 0.985f).toInt()
+        val top = (h * 0.16f).toInt()
+        val bottom = (h * 0.84f).toInt()
+        val slotH = (bottom - top) / 5
+        val found = mutableListOf<Pair<String, Float>>()
+        for (slot in 0 until 5) {
+            val y0 = top + slot * slotH
+            val crop = Bitmap.createBitmap(frame, x0.coerceIn(0, w - 2), y0.coerceIn(0, h - 2),
+                (x1 - x0).coerceIn(2, w - x0.coerceIn(0, w - 2)),
+                slotH.coerceIn(2, h - y0.coerceIn(0, h - 2)))
+            try {
+                val prediction = vision.predict(crop)
+                prediction.hero?.let { found.add(it to prediction.confidence) }
+            } finally {
+                crop.recycle()
+            }
+        }
+        return found
+    }
+
     override fun onDestroy() {
         virtualDisplay?.release()
         reader?.close()
         projection?.stop()
         thread?.quitSafely()
         recognizer.close()
+        vision.close()
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }
