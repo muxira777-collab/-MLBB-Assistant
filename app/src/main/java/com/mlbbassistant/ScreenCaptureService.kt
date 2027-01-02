@@ -51,13 +51,24 @@ class ScreenCaptureService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val prefs = getSharedPreferences("capture_state", MODE_PRIVATE)
+        prefs.edit().putString("status", "Ekran ruxsati qabul qilindi, xizmat ishga tushmoqda...").apply()
         val resultCode = intent?.getIntExtra("resultCode", 0) ?: 0
         val data: Intent? = extractProjectionIntent(intent)
-        if (data == null || resultCode == 0) { stopSelf(); return START_NOT_STICKY }
-        val managerProjection = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-        projection = managerProjection.getMediaProjection(resultCode, data)
-        knownHeroNames = MlbbDatabase.load(this).heroes.map { it.name }
-        startCapture()
+        if (data == null || resultCode == 0) {
+            prefs.edit().putString("status", "XATO: ekran ulashish ruxsati kelmadi. Ilovadan qayta boshlang.").apply()
+            stopSelf(); return START_NOT_STICKY
+        }
+        try {
+            val managerProjection = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+            projection = managerProjection.getMediaProjection(resultCode, data)
+            knownHeroNames = MlbbDatabase.load(this).heroes.map { it.name }
+            startCapture()
+            prefs.edit().putString("status", "Ekran tasviri faol. Draft ekrani ko‘rinishini kutyapman...").apply()
+        } catch (e: Exception) {
+            prefs.edit().putString("status", "XATO: " + e.javaClass.simpleName + ": " + (e.message ?: "capture ishga tushmadi")).apply()
+            stopSelf()
+        }
         return START_STICKY
     }
 
@@ -96,6 +107,7 @@ class ScreenCaptureService : Service() {
                 val bitmap = Bitmap.createBitmap(full, 0, 0, width, height)
                 full.recycle()
                 image.close()
+                getSharedPreferences("capture_state", MODE_PRIVATE).edit().putString("status", "Ekran tasviri olindi, OCR tahlil qilmoqda...").apply()
                 recognizer.process(InputImage.fromBitmap(bitmap, 0))
                     .addOnSuccessListener { result ->
                         val visibleText = result.textBlocks.flatMap { block -> block.lines.map { it.text } }
@@ -106,14 +118,19 @@ class ScreenCaptureService : Service() {
                         }.distinct().take(10)
                         getSharedPreferences("capture_state", MODE_PRIVATE).edit()
                             .putString("detected", detected.joinToString(","))
-                            .putString("ocr_text", visibleText.take(20).joinToString(" | "))
+                            .putString("ocr_text", visibleText.take(30).joinToString(" | "))
+                            .putString("status", if (visibleText.isEmpty()) "OCR ishlayapti, lekin o‘qiladigan matn topilmadi." else "OCR faol: " + visibleText.size + " qator o‘qildi; " + detected.size + " ta hero nomi mos keldi.")
                             .putLong("updated", System.currentTimeMillis()).apply()
+                    }
+                    .addOnFailureListener { error ->
+                        getSharedPreferences("capture_state", MODE_PRIVATE).edit().putString("status", "OCR XATOSI: " + (error.message ?: error.javaClass.simpleName)).apply()
                     }
                     .addOnCompleteListener {
                         bitmap.recycle()
                         busy = false
                     }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                getSharedPreferences("capture_state", MODE_PRIVATE).edit().putString("status", "CAPTURE XATOSI: " + (e.message ?: e.javaClass.simpleName)).apply()
                 image.close()
                 busy = false
             }
