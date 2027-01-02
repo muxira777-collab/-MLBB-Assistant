@@ -94,8 +94,8 @@ class MlbbDatabase private constructor(
     }
     fun talentsFor(role: String): List<MlbbTalent> {
         val mage = role.contains("mage", true)
-        val priorities = if (mage) listOf("Rupture", "Inspire", "Lethal Ignition", "Impure Rage", "Temporal Reign", "Agility", "Thrill")
-            else listOf("Firmness", "Vitality", "Concussive Blast", "Tenacity", "Focusing Mark", "Brave Smite", "Agility")
+        val priorities = if (mage) listOf("Rupture", "Weapon Master", "Lethal Ignition")
+            else listOf("Firmness", "Tenacity", "Concussive Blast")
         return priorities.mapNotNull { name -> talents.firstOrNull { it.name.equals(name, true) } }.distinctBy { it.name }.take(3)
     }
 
