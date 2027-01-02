@@ -38,14 +38,139 @@ data class Hero(
 )
 
 private val heroData = listOf(
-    Hero("Tigreal", "Tank / Roam", setOf("engage", "crowd-control", "tank"), "Jamoani boshlash va dushmanlarni bir joyga yig‘ish."),
-    Hero("Atlas", "Tank / Roam", setOf("engage", "crowd-control", "tank"), "Jamoaviy jangda bir nechta raqibni ushlash."),
-    Hero("Diggie", "Support / Roam", setOf("anti-cc", "support", "save"), "Jamoani ayrim nazorat effektlaridan himoya qilish."),
-    Hero("Valir", "Mage", setOf("anti-engage", "poke", "magic"), "Yaqinlashayotgan raqibni qaytarish va masofadan zarar."),
-    Hero("Karrie", "Marksman", setOf("anti-tank", "true-damage", "damage"), "Chidamli tanklarga qarshi uzoq jangda foydali."),
-    Hero("Baxia", "Tank / Jungle", setOf("anti-heal", "tank", "anti-sustain"), "Tiklanishga tayanadigan tarkiblarga qarshi bosim."),
-    Hero("Lunox", "Mage", setOf("anti-tank", "magic", "burst"), "Sehrli zarar bilan chidamli raqiblarga tahdid."),
-    Hero("Chou", "Fighter / Roam", setOf("pickoff", "mobility", "crowd-control"), "Muhim raqibni ajratib olish.")
+    Hero("Aamon", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Akai", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Aldous", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Alice", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Alpha", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Alucard", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Angela", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Argus", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Arlott", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Atlas", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Aulus", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Aurora", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Badang", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Balmond", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Bane", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Barats", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Baxia", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Beatrix", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Belerick", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Benedetta", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Brody", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Bruno", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Carmilla", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Cecilion", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Chang'e", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Chip", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Chou", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Cici", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Claude", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Clint", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Cyclops", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Diggie", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Dyrroth", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Edith", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Esmeralda", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Estes", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Eudora", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Fanny", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Faramis", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Floryn", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Franco", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Fredrinn", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Freya", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Gatotkaca", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Gloo", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Gord", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Granger", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Grock", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Guinevere", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Gusion", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Hanabi", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Hanzo", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Harith", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Harley", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Hayabusa", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Helcurt", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Hilda", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Hirara", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Hylos", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Irithel", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Ixia", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Jawhead", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Johnson", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Joy", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Julian", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Kadita", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Kagura", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Kaja", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Kalea", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Karina", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Karrie", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Khaleed", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Khufra", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Kimmy", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Lancelot", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Lapu-Lapu", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Layla", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Leomord", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Lesley", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Ling", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Lolita", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Lukas", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Lunox", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Luo Yi", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Lylia", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Marcel", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Martis", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Masha", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Mathilda", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Melissa", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Minotaur", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Minsitthar", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Miya", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Moskov", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Nana", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Natalia", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Natan", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Nolan", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Novaria", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Obsidia", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Odette", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Paquito", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Pharsa", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Phoveus", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Popol and Kupa", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Rafaela", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Roger", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Ruby", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Saber", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Selena", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Silvanna", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Sora", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Sun", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Suyou", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Terizla", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Thamuz", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Tigreal", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Uranus", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Vale", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Valentina", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Valir", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Vexana", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Wanwan", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("X.Borg", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Xavier", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Yi Sun-shin", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Yin", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Yu Zhong", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Yve", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Zetian", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Zhask", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Zhuxin", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi."),
+    Hero("Zilong", "Role ma’lumoti bazada tekshirilmoqda", emptySet(), "Qahramon katalogi. Rol va counter ma’lumotlari yangilanadi.")
 )
 
 class MainActivity : ComponentActivity() {
@@ -127,7 +252,7 @@ fun HomeScreen(onDraft: () -> Unit) {
     val context = LocalContext.current
     ScreenColumn {
         Text("MLBB ASSISTANT", color = Mint, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-        Header("Aqlli strategik yordamchi", "v0.4.0 • Dastlabki ishlaydigan prototip")
+        Header("Aqlli strategik yordamchi", "v0.5.0 • Kengaytirilgan qahramon katalogi")
         PanelCard("Xush kelibsiz!", {
             Text("O‘yin oldidan raqib tarkibini tahlil qiling, qahramon va build bo‘yicha tavsiya oling.", color = Color.White)
         })
@@ -172,10 +297,12 @@ fun FeatureLine(mark: String, text: String) {
 fun DraftScreen() {
     var selected by remember { mutableStateOf(setOf<String>()) }
     var analyzed by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
     ScreenColumn {
-        Header("Draft tahlili", "Raqib jamoasidan ma’lum bo‘lgan qahramonlarni belgilang.")
+        Header("Draft tahlili", "133 qahramon katalogidan raqib tanlovlarini belgilang.")
+        OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text("Qahramon qidirish") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
         Text("Tanlangan: ${selected.size}/5", color = Mint)
-        heroData.forEach { hero ->
+        heroData.filter { it.name.contains(query, ignoreCase = true) }.forEach { hero ->
             Row(
                 Modifier.fillMaxWidth().background(Panel, MaterialTheme.shapes.medium)
                     .clickable {
@@ -262,7 +389,7 @@ fun BuildScreen() {
 @Composable
 fun AboutScreen() {
     ScreenColumn {
-        Header("Loyiha haqida", "MLBB Assistant v0.4.0")
+        Header("Loyiha haqida", "MLBB Assistant v0.5.0")
         PanelCard("Offline ishlash", {
             Text("Ushbu dastlabki prototipning namuna qahramon ma’lumotlari ilova ichida saqlangan. Shu sababli Draft namoyishi internet talab qilmaydi.", color = Color.White)
         })
