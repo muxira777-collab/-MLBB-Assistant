@@ -23,6 +23,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -159,8 +160,15 @@ private fun CardPanel(title: String, content: @Composable ColumnScope.() -> Unit
 @Composable
 private fun HomeScreen(onDraft: () -> Unit, onOverlay: () -> Unit, onCapture: () -> Unit, snapshot: String, heroCount: Int, itemCount: Int) {
     ScreenColumn {
-        Text("MLBB ASSISTANT", color = Mint, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-        Header("Ranked uchun strategik yordamchi", "Offline ma’lumotlar • Draft tahlili • Ekran OCR")
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Image(painter = painterResource(R.drawable.mlbb_logo), contentDescription = "MLBB Assistant logo",
+                modifier = Modifier.size(76.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("MLBB ASSISTANT", color = Mint, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                Text("Ranked strategiya yordamchisi", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text("Draft • Counter-pick • Build", color = Color.LightGray, fontSize = 11.sp)
+            }
+        }
         CardPanel("Mahalliy baza tayyor") {
             Text("$heroCount qahramon • $itemCount item • emblem va talentlar", color = Color.White)
             Text("Ma’lumot snapshot: $snapshot", color = Color.LightGray, fontSize = 12.sp)
@@ -173,8 +181,8 @@ private fun HomeScreen(onDraft: () -> Unit, onOverlay: () -> Unit, onCapture: ()
         }
         Button(onClick = onDraft, modifier = Modifier.fillMaxWidth()) { Text("Draft tahliliga o‘tish") }
         CardPanel("Ishlash tartibi") {
-            Text("1. Ekran tahliliga ruxsat bering.\n2. Draftda ekranda yozilgan hero nomlarini OCR topadi.\n3. Aniqlangan nomlarni tekshirib, raqib jamoaga qo‘shing.\n4. O‘zingizning jamoa picklarini belgilang va counter-pickni hisoblang.", color = Color.White)
-            Text("Eslatma: OCR faqat ekranda ko‘rinadigan yozuvlarni o‘qiydi; faqat portret ko‘rinib turgan hero avtomatik tanilmasligi mumkin.", color = Color(0xFFFFD38A), fontSize = 12.sp)
+            Text("1. Ekran tahliliga ruxsat bering.\n2. Draft sahifasida raqib va ittifoqchi picklarini belgilang.\n3. Counter-pick hisoblash tugmasini bosing.\n4. Build bo‘limida hero, o‘yin bosqichi, item va 3 talentni ko‘ring.", color = Color.White)
+            Text("Muhim: hozirgi ekran OCR faqat o‘qiladigan yozuvlarni taniydi. Portretni avtomatik tanish hali ushbu buildda yo‘q; noto‘g‘ri natija bermaslik uchun portretni tanidi deb ko‘rsatmaymiz.", color = Color(0xFFFFD38A), fontSize = 12.sp)
         }
     }
 }
