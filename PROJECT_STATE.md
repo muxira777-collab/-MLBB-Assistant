@@ -35,3 +35,9 @@ Current source version: 1.1.0 (portrait AI integration build; Android build/devi
 
 ## Data provenance
 See DATA_ATTRIBUTION.md. The bundled snapshot comes from public MLBB Codex project data. The portrait model source is sansaks-jpg/mlbb-hero-vision, MIT license.
+
+## 2027-01-02 crop geometry correction
+- Fixed the portrait classifier input geometry: previous crops were wide rectangles (22% screen width by ~13.6% height) despite the classifier being trained on square 224x224 hero portraits.
+- New first-pass crops are square and centered in left/right outer draft columns, with five vertical slot centers.
+- This is a real code correction, but remains a heuristic for a common landscape layout. It has not yet been validated against the user's phone screenshot or device runtime.
+- Build run triggered by commit ed45b56bc6b04b1adb8313182350700459d7521e; verify Actions and APK artifact before installation.
