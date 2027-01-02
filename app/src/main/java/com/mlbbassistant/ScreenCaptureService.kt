@@ -47,15 +47,18 @@ class ScreenCaptureService : Service() {
             .setSmallIcon(android.R.drawable.ic_menu_search).build()
         if (Build.VERSION.SDK_INT >= 29) startForeground(42, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
         else startForeground(42, notification)
+    }
 
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val resultCode = intent?.getIntExtra("resultCode", 0) ?: 0
         @Suppress("DEPRECATION")
         val data = if (Build.VERSION.SDK_INT >= 33) intent?.getParcelableExtra("data", Intent::class.java)
             else intent?.getParcelableExtra("data")
-        if (data == null || resultCode == 0) { stopSelf(); return }
+        if (data == null || resultCode == 0) { stopSelf(); return START_NOT_STICKY }
         val managerProjection = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         projection = managerProjection.getMediaProjection(resultCode, data)
         startCapture()
+        return START_STICKY
     }
 
     private fun startCapture() {
