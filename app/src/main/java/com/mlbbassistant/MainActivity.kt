@@ -194,7 +194,7 @@ private fun HomeScreen(onDraft: () -> Unit, onOverlay: () -> Unit, onCapture: ()
         Button(onClick = onDraft, modifier = Modifier.fillMaxWidth()) { Text("Draft tahliliga o‘tish") }
         CardPanel("Ishlash tartibi") {
             Text("1. Ekran tahliliga ruxsat bering.\n2. Draft sahifasida raqib va ittifoqchi picklarini belgilang.\n3. Counter-pick hisoblash tugmasini bosing.\n4. Build bo‘limida hero, o‘yin bosqichi, item va 3 talentni ko‘ring.", color = Color.White)
-            Text("Muhim: hozirgi ekran OCR faqat o‘qiladigan yozuvlarni taniydi. Portretni avtomatik tanish hali ushbu buildda yo‘q; noto‘g‘ri natija bermaslik uchun portretni tanidi deb ko‘rsatmaymiz.", color = Color(0xFFFFD38A), fontSize = 12.sp)
+            Text("Portret AI modeli birinchi ekran tahlilida internet orqali yuklanadi; yuklangach portret tahlili telefonda offline ishlaydi. Draft bo‘limida model holati va topilgan jamoalarni ko‘rasiz. Ekran slotlari hali telefoningizdagi draft ko‘rinishiga moslab tekshirilishi kerak.", color = Color(0xFFFFD38A), fontSize = 12.sp)
         }
     }
 }
