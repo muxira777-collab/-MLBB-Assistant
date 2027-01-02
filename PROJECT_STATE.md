@@ -1,41 +1,28 @@
-# MLBB Assistant — PROJECT STATE
-Current version: 0.4.0
-Current milestone: M1 — Android MVP skeleton
+# MLBB Assistant — Project State
 
-## Project identity
-- App: MLBB Assistant
-- Android package: com.mlbbassistant
-- Repository intended by user: `muxira777-collab/-MLBB-Assistant`
-- Main language: Uzbek
-- Build route: GitHub Actions -> debug APK
+Current version: 0.5.0
 
-## Implemented in this source package
-- Kotlin Android project using Jetpack Compose
-- Four tabs: Home, Draft, Build, About
-- Local sample hero list embedded in app
-- Draft selection (up to five enemy heroes)
-- Demonstration recommendation score based on sample tags
-- Build page placeholder for Early/Mid/Late
-- Emblem page placeholder for three talents
-- GitHub Actions workflow to build and upload debug APK
+## Implemented and buildable
+- Android app module using Kotlin and Jetpack Compose.
+- 133-name hero directory in Draft and Build selectors.
+- Draft selector supports name search and manual selection of up to five enemy heroes.
+- Floating overlay permission entry point and foreground floating panel.
+- GitHub Actions debug APK workflow.
 
-## Important limitations — do not claim these are finished
-- Hero list is only a small demonstration dataset, not the full MLBB roster.
-- Counter-pick scores are demo tag matching, not verified competitive statistics.
-- Item builds are not populated with verified current patch items.
-- Emblem talent names/combinations are placeholders, not current verified game data.
-- No OCR, screen capture, floating overlay, automatic enemy detection, or match analysis yet.
-- Offline mode currently applies only to the embedded demo data.
+## Important limitations — not yet implemented
+- The 133-name list is a directory only: current patch roles, lanes, skills, counters and statistics are not fully verified or stored.
+- Draft recommendation scores are still demonstration logic; do not treat them as reliable counter-picks.
+- No automatic game-screen capture/OCR or draft-pick recognition yet.
+- Item builds, Battle Spells, Emblem choices and the three exact talents are not yet backed by verified patch data.
+- No downloadable offline database/update pipeline yet.
 
-## Next steps
-1. Upload all files from this project to the root of the GitHub repository.
-2. Run GitHub Actions workflow and download the APK artifact.
-3. Install and test on Android.
-4. Fix any build/runtime issues.
-5. Build a verified MLBB data schema and populate current heroes, roles, skills, items, emblems and talents.
-6. Implement recommendation rules for counter-picks, item adaptation and emblem talent selection.
-7. Add downloadable offline database updates.
-8. Research Android screen capture/OCR and floating overlay permissions; implement only with explicit user consent.
+## Next development work
+1. Add verified structured hero data with roles, lanes, skills and counters, with patch/source metadata.
+2. Implement evidence-based draft recommendations and show reasons/uncertainty.
+3. Add verified items, spells, emblems and three talents, with early/mid/late recommendations.
+4. Implement user-consented MediaProjection capture and OCR for draft recognition.
+5. Connect overlay panel to recognized draft state and recommendations.
+6. Add local database and optional versioned offline updates.
+7. Test on physical Android devices and validate compatibility with MLBB.
 
-## Continuation instruction for a new chat
-Continue the MLBB Assistant project from this file. First inspect the current repository/source files and the latest user-reported build/test errors. Do not pretend unfinished features are implemented. Work in complete, testable milestones and update this file after each milestone.
+Never describe an unfinished feature as working.
