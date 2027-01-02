@@ -125,7 +125,7 @@ fun AssistantApp(onStartCapture: () -> Unit) {
                         itemCount = database.items.size
                     )
                     1 -> DraftScreen(database, selectedEnemies, selectedAllies, detected, captureStatus, ocrText, aiStatus, leftVision, rightVision, localSide, role,
-                        onSide = { localSide = it }, onRole = { role = it }, onEnemies = { selectedEnemies = it }, onAllies = { selectedAllies = it })
+                        onSide = { localSide = it; context.getSharedPreferences("capture_state", 0).edit().putString("local_side", it).apply() }, onRole = { role = it; context.getSharedPreferences("capture_state", 0).edit().putString("preferred_role", it).apply() }, onEnemies = { selectedEnemies = it }, onAllies = { selectedAllies = it })
                     2 -> BuildScreen(database, hero, stage, role, selectedEnemies,
                         onHero = { hero = it }, onStage = { stage = it }, onRole = { role = it })
                     else -> DataScreen(database, updateStatus, updating, onUpdate = {
