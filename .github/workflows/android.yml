@@ -5,6 +5,8 @@ on:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,8 +21,23 @@ jobs:
           gradle-version: "8.9"
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
+      - name: Rename APK for direct download
+        run: cp app/build/outputs/apk/debug/app-debug.apk MLBB-Assistant-v1.3.0.apk
       - uses: actions/upload-artifact@v4
         with:
           name: MLBB-Assistant-v1.3.0-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: MLBB-Assistant-v1.3.0.apk
           if-no-files-found: error
+      - name: Upload APK to GitHub Release v1.3.0
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.3.0 >/dev/null 2>&1; then
+            gh release upload v1.3.0 MLBB-Assistant-v1.3.0.apk --clobber
+          else
+            gh release create v1.3.0 MLBB-Assistant-v1.3.0.apk \
+              --target "${{ github.sha }}" \
+              --title "MLBB Assistant v1.3.0 (Tayyor APK)" \
+              --notes "To‘g‘ridan-to‘g‘ri o‘rnatish uchun tayyor APK (ZIP emas, login shart emas)."
+          fi
